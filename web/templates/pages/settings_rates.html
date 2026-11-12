@@ -1,0 +1,42 @@
+{{define "content"}}
+<div class="page-header"><h1>Settings</h1></div>
+{{template "settings-nav" .}}
+
+{{with .FormError}}<div class="alert alert-error" role="alert">{{.}}</div>{{end}}
+<form method="post" action="/settings/rates" class="card" novalidate>
+  <h2>Income tax brackets (monthly gross)</h2>
+  <input type="hidden" name="bracket_count" value="{{len .Form.Brackets}}">
+  <table class="table">
+    <thead><tr><th scope="col">From (USD)</th><th scope="col">Up to (USD)</th><th scope="col">Rate (%)</th></tr></thead>
+    <tbody>
+    {{range $i, $b := .Form.Brackets}}
+      {{$lower := printf "lower_%d" $i}}{{$upper := printf "upper_%d" $i}}{{$rate := printf "rate_%d" $i}}
+      <tr>
+        <td><label class="sr-only" for="{{$lower}}">Bracket {{add $i 1}} from</label><input id="{{$lower}}" name="{{$lower}}" value="{{$b.Lower}}" inputmode="decimal">{{with index $.Errors $lower}}<p class="error">{{.}}</p>{{end}}</td>
+        <td><label class="sr-only" for="{{$upper}}">Bracket {{add $i 1}} up to</label><input id="{{$upper}}" name="{{$upper}}" value="{{$b.Upper}}" inputmode="decimal" placeholder="no limit">{{with index $.Errors $upper}}<p class="error">{{.}}</p>{{end}}</td>
+        <td><label class="sr-only" for="{{$rate}}">Bracket {{add $i 1}} rate</label><input id="{{$rate}}" name="{{$rate}}" value="{{$b.Rate}}" inputmode="decimal">{{with index $.Errors $rate}}<p class="error">{{.}}</p>{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+
+  <h2>Contributions</h2>
+  <div class="form-grid">
+    {{template "input" (dict "Name" "social" "Label" "Social contribution (% of gross)" "Value" .Form.Social "Error" (index .Errors "social") "Required" true)}}
+    {{template "input" (dict "Name" "pension" "Label" "Pension (% of gross, opted-in employees)" "Value" .Form.Pension "Error" (index .Errors "pension") "Required" true)}}
+  </div>
+  <div class="form-actions"><button type="submit" class="btn btn-primary" id="save-rates">Save rates</button></div>
+</form>
+
+<section class="card">
+  <h2>Deduction types</h2>
+  <table class="table compact">
+    <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Description</th></tr></thead>
+    <tbody>
+    {{range .DeductionTypes}}
+      <tr><td><code>{{.Code}}</code></td><td>{{.Name}}</td><td>{{if eq .Kind "percent"}}{{percent .RateBP}}% of gross{{else}}Fixed per employee{{end}}</td><td>{{.Description}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

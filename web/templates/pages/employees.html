@@ -1,0 +1,85 @@
+{{define "content"}}
+<div class="page-header">
+  <h1>Employees</h1>
+  {{if .User.IsAdmin}}<a class="btn btn-primary" href="/employees/new" id="new-employee">New employee</a>{{end}}
+</div>
+
+<form class="filters" method="get" action="/employees"
+      hx-get="/employees" hx-target="#employee-results" hx-push-url="true"
+      hx-trigger="change, keyup changed delay:300ms from:#q, submit">
+  <div class="field">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{.Filter.Query}}" placeholder="Name, email or title" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="department">Department</label>
+    <select id="department" name="department">
+      <option value="">All departments</option>
+      {{range .Departments}}<option value="{{.ID}}" {{if eq .ID $.Filter.DepartmentID}}selected{{end}}>{{.Name}}</option>{{end}}
+    </select>
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="" {{if eq .Filter.Status ""}}selected{{end}}>All</option>
+      <option value="active" {{if eq .Filter.Status "active"}}selected{{end}}>Active</option>
+      <option value="inactive" {{if eq .Filter.Status "inactive"}}selected{{end}}>Inactive</option>
+    </select>
+  </div>
+  <noscript><button type="submit" class="btn">Filter</button></noscript>
+  <span class="htmx-indicator spinner" aria-hidden="true"></span>
+</form>
+
+<div id="employee-results">
+{{template "employee-results" .}}
+</div>
+{{end}}
+
+{{define "employee-results"}}
+<p class="muted result-count" id="result-count">
+  {{if .Result.Total}}Showing {{.Result.First}}&ndash;{{.Result.Last}} of {{.Result.Total}} employees{{else}}No employees match your filters.{{end}}
+</p>
+{{if .Result.Items}}
+<div class="table-wrap">
+<table class="table" id="employee-table">
+  <thead>
+    <tr>
+      {{template "sort-th" (dict "Label" "Name" "Link" (index .Sorts "name"))}}
+      {{template "sort-th" (dict "Label" "Email" "Link" (index .Sorts "email"))}}
+      {{template "sort-th" (dict "Label" "Department" "Link" (index .Sorts "department"))}}
+      {{template "sort-th" (dict "Label" "Title" "Link" (index .Sorts "title"))}}
+      {{template "sort-th" (dict "Label" "Hire date" "Link" (index .Sorts "hire_date"))}}
+      <th scope="col">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+  {{range .Result.Items}}
+    <tr class="{{if not .Active}}inactive{{end}}">
+      <td><a href="/employees/{{.ID}}">{{.LastName}}, {{.FirstName}}</a></td>
+      <td>{{.Email}}</td>
+      <td>{{.DepartmentName}}</td>
+      <td>{{.Title}}</td>
+      <td>{{date .HireDate}}</td>
+      <td>{{if .Active}}<span class="status status-approved">Active</span>{{else}}<span class="status status-draft">Inactive</span>{{end}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}
+{{if gt .Result.Pages 1}}
+<nav class="pagination" aria-label="Pagination" hx-target="#employee-results" hx-push-url="true">
+  {{if .Result.HasPrev}}<a href="{{.PrevURL}}" hx-get="{{.PrevURL}}" rel="prev">&laquo; Previous</a>{{else}}<span class="disabled">&laquo; Previous</span>{{end}}
+  {{range .Pages}}
+    {{if .Current}}<span class="current" aria-current="page">{{.Number}}</span>{{else}}<a href="{{.URL}}" hx-get="{{.URL}}">{{.Number}}</a>{{end}}
+  {{end}}
+  {{if .Result.HasNext}}<a href="{{.NextURL}}" hx-get="{{.NextURL}}" rel="next">Next &raquo;</a>{{else}}<span class="disabled">Next &raquo;</span>{{end}}
+</nav>
+{{end}}
+{{end}}
+
+{{define "sort-th"}}
+<th scope="col" {{if .Link.Active}}aria-sort="{{if .Link.Desc}}descending{{else}}ascending{{end}}"{{end}}>
+  <a href="{{.Link.URL}}" hx-get="{{.Link.URL}}" hx-target="#employee-results" hx-push-url="true">{{.Label}}{{if .Link.Active}} {{if .Link.Desc}}&#9660;{{else}}&#9650;{{end}}{{end}}</a>
+</th>
+{{end}}

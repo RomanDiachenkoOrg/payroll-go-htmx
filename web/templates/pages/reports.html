@@ -1,0 +1,49 @@
+{{define "content"}}
+<div class="page-header"><h1>Payroll cost by department</h1></div>
+
+<form class="filters" method="get" action="/reports" hx-get="/reports" hx-target="#report-results" hx-push-url="true" hx-trigger="change">
+  <div class="field">
+    <label for="from">From</label>
+    <input id="from" name="from" type="month" value="{{.Range.From}}">
+  </div>
+  <div class="field">
+    <label for="to">To</label>
+    <input id="to" name="to" type="month" value="{{.Range.To}}">
+  </div>
+  <noscript><button type="submit" class="btn">Show</button></noscript>
+</form>
+
+<div id="report-results">
+{{template "report-results" .}}
+</div>
+{{end}}
+
+{{define "report-results"}}
+{{if .Range.Error}}
+<div class="alert alert-error" role="alert">{{.Range.Error}}</div>
+{{else}}
+<section class="card">
+  <div class="card-header">
+    <p class="muted">Approved and paid pay runs from {{.Range.Start.Label}} to {{.Range.End.Label}}.</p>
+    <a class="btn" href="/reports/export.csv?from={{.Range.From}}&amp;to={{.Range.To}}" id="report-csv">Export CSV</a>
+  </div>
+  {{if .Rows}}
+  <div class="table-wrap">
+  <table class="table" id="report-table">
+    <thead>
+      <tr><th scope="col">Department</th><th scope="col" class="num">Employees</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Income tax</th><th scope="col" class="num">Social</th><th scope="col" class="num">Pension</th><th scope="col" class="num">Other</th><th scope="col" class="num">Net</th></tr>
+    </thead>
+    <tbody>
+    {{range .Rows}}
+      <tr><td>{{.Department}}</td><td class="num">{{.Employees}}</td><td class="num">{{money .GrossCents}}</td><td class="num">{{money .TaxCents}}</td><td class="num">{{money .SocialCents}}</td><td class="num">{{money .PensionCents}}</td><td class="num">{{money .OtherCents}}</td><td class="num">{{money .NetCents}}</td></tr>
+    {{end}}
+    </tbody>
+    <tfoot>
+      {{with .Total}}<tr><th scope="row">Total</th><td class="num">{{.Employees}}</td><td class="num">{{money .GrossCents}}</td><td class="num">{{money .TaxCents}}</td><td class="num">{{money .SocialCents}}</td><td class="num">{{money .PensionCents}}</td><td class="num">{{money .OtherCents}}</td><td class="num"><strong>{{money .NetCents}}</strong></td></tr>{{end}}
+    </tfoot>
+  </table>
+  </div>
+  {{else}}<p class="muted">No approved payroll in this period.</p>{{end}}
+</section>
+{{end}}
+{{end}}

@@ -1,0 +1,44 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{if .Title}}{{.Title}} · {{end}}Acme Payroll</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js" defer></script>
+  <script src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+{{with .User}}
+<header class="topbar" x-data="{ menu: false }">
+  <a class="brand" href="/">Acme Payroll</a>
+  <button class="nav-toggle" type="button" @click="menu = !menu" aria-label="Toggle navigation">&#9776;</button>
+  <nav class="mainnav" :class="{ 'open': menu }" aria-label="Main">
+    <a href="/" class="{{navClass $.Path "/"}}">Dashboard</a>
+    {{if or .IsAdmin .IsManager}}<a href="/employees" class="{{navClass $.Path "/employees"}}">Employees</a>{{end}}
+    {{if .IsEmployee}}<a href="/me" class="{{navClass $.Path "/employees"}}">My profile</a>{{end}}
+    <a href="/timesheets" class="{{navClass $.Path "/timesheets"}}">Timesheets</a>
+    {{if .IsAdmin}}
+      <a href="/payruns" class="{{navClass $.Path "/payruns"}}">Pay runs</a>
+      <a href="/departments" class="{{navClass $.Path "/departments"}}">Departments</a>
+    {{end}}
+    {{if or .IsAdmin .IsManager}}<a href="/reports" class="{{navClass $.Path "/reports"}}">Reports</a>{{end}}
+    {{if .IsAdmin}}<a href="/settings" class="{{navClass $.Path "/settings"}}">Settings</a>{{end}}
+  </nav>
+  <div class="usermenu">
+    <span class="whoami" title="{{.Email}}">{{.DisplayName}} <span class="badge badge-{{.Role}}">{{title .Role}}</span></span>
+    <form method="post" action="/logout">
+      <button type="submit" class="btn btn-link" id="logout-button">Sign out</button>
+    </form>
+  </div>
+</header>
+{{end}}
+<main class="container{{if not .User}} narrow{{end}}">
+  {{template "flash" .}}
+  {{template "content" .}}
+</main>
+<div id="modal"></div>
+<footer class="footer">Acme Payroll &middot; amounts in USD</footer>
+</body>
+</html>{{end}}

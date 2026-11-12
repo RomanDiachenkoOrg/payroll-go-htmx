@@ -1,0 +1,30 @@
+{{define "flash"}}
+{{with .Flash}}
+<div class="alert alert-{{.Kind}}" role="{{if eq .Kind "error"}}alert{{else}}status{{end}}" x-data="{ show: true }" x-show="show">
+  <span>{{.Message}}</span>
+  <button type="button" class="alert-close" @click="show = false" aria-label="Dismiss">&times;</button>
+</div>
+{{end}}
+{{end}}
+
+{{/* Renders a labelled input. Expects: Name, Label, Value, Error; optional Type, Required, Hint, Step, Max */}}
+{{define "input"}}
+<div class="field{{if .Error}} has-error{{end}}">
+  <label for="{{.Name}}">{{.Label}}{{if .Required}} <span class="req" aria-hidden="true">*</span>{{end}}</label>
+  <input id="{{.Name}}" name="{{.Name}}" type="{{or .Type "text"}}" value="{{.Value}}"
+    {{if .Required}}required{{end}} {{with .Step}}step="{{.}}"{{end}} {{with .Max}}max="{{.}}"{{end}}
+    {{if .Error}}aria-invalid="true" aria-describedby="{{.Name}}-error"{{end}}>
+  {{with .Hint}}<small class="hint">{{.}}</small>{{end}}
+  {{with .Error}}<p class="error" id="{{$.Name}}-error">{{.}}</p>{{end}}
+</div>
+{{end}}
+
+{{define "status-badge"}}<span class="status status-{{.}}">{{title .}}</span>{{end}}
+
+{{define "settings-nav"}}
+<nav class="subnav" aria-label="Settings">
+  <a href="/settings" class="{{if eq .Path "/settings"}}active{{end}}">Tax &amp; rates</a>
+  <a href="/settings/users" class="{{navClass .Path "/settings/users"}}">Users</a>
+  <a href="/settings/audit" class="{{navClass .Path "/settings/audit"}}">Audit log</a>
+</nav>
+{{end}}

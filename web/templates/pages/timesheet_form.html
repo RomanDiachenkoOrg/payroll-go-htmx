@@ -1,0 +1,56 @@
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <h1>{{.Title}}</h1>
+    {{with .Timesheet}}<p class="muted">Week of {{date .WeekStart}} &ndash; {{date .WeekEnd}} &middot; {{template "status-badge" .Status}}</p>{{end}}
+  </div>
+  <a class="btn btn-link" href="/timesheets">Back to list</a>
+</div>
+{{with .Timesheet}}{{if .RejectReason}}
+<div class="alert alert-error" role="alert"><strong>Rejected:</strong> {{.RejectReason}}</div>
+{{end}}{{end}}
+{{if .Errors}}<div class="alert alert-error" role="alert">Please fix the highlighted fields.</div>{{end}}
+
+<form method="post" action="{{.Action}}" class="card" id="timesheet-form" novalidate
+      x-data="timesheetForm()" x-init="recalc()">
+  {{if not .Timesheet}}
+  <div class="form-grid">
+    {{if .Employees}}
+    <div class="field{{if index .Errors "employee_id"}} has-error{{end}}">
+      <label for="employee_id">Employee</label>
+      <select id="employee_id" name="employee_id" required>
+        <option value="">Select&hellip;</option>
+        {{range .Employees}}<option value="{{.ID}}" {{if eq .ID $.Form.EmployeeID}}selected{{end}}>{{.LastName}}, {{.FirstName}} ({{.DepartmentName}})</option>{{end}}
+      </select>
+      {{with index .Errors "employee_id"}}<p class="error">{{.}}</p>{{end}}
+    </div>
+    {{end}}
+    {{template "input" (dict "Name" "week_start" "Label" "Week starting (Monday)" "Type" "date" "Value" .Form.WeekStart "Error" (index .Errors "week_start") "Required" true)}}
+  </div>
+  {{end}}
+
+  <table class="table hours-table">
+    <thead><tr>{{range .DayNames}}<th scope="col">{{.}}</th>{{end}}<th scope="col" class="num">Total</th></tr></thead>
+    <tbody>
+      <tr>
+        {{range $i, $d := .DayNames}}
+        {{$name := printf "hours_%d" $i}}
+        <td class="{{if index $.Errors $name}}has-error{{end}}">
+          <label for="{{$name}}" class="sr-only">Hours on {{$d}}</label>
+          <input id="{{$name}}" name="{{$name}}" type="number" min="0" max="24" step="0.25" inputmode="decimal"
+                 value="{{index $.Form.Hours $i}}" @input="recalc()">
+        </td>
+        {{end}}
+        <td class="num"><strong x-text="total">&ndash;</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  {{range $k, $v := .Errors}}{{if hasPrefix $k "hours_"}}<p class="error">{{$v}}</p>{{end}}{{end}}
+  <p class="hint">Hours above 40 in a week are paid as overtime at 1.5&times;. <span x-show="total > 40" x-cloak class="warn">This week includes <span x-text="(total - 40).toFixed(2)"></span> overtime hours.</span></p>
+
+  <div class="form-actions">
+    <button type="submit" class="btn" name="submit" value="0" id="save-draft">Save draft</button>
+    <button type="submit" class="btn btn-primary" name="submit" value="1" id="save-submit">Save &amp; submit</button>
+  </div>
+</form>
+{{end}}

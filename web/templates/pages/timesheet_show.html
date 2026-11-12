@@ -1,0 +1,54 @@
+{{define "content"}}
+{{$t := .Timesheet}}
+<div class="page-header">
+  <div>
+    <h1>{{$t.EmployeeName}}</h1>
+    <p class="muted">Week of {{date $t.WeekStart}} &ndash; {{date $t.WeekEnd}} &middot; {{template "status-badge" $t.Status}}</p>
+  </div>
+  <a class="btn btn-link" href="/timesheets">Back to list</a>
+</div>
+
+{{if $t.RejectReason}}<div class="alert alert-error" role="alert"><strong>Rejected:</strong> {{$t.RejectReason}}</div>{{end}}
+
+<section class="card">
+  <table class="table hours-table">
+    <thead><tr>{{range $t.Days}}<th scope="col">{{.Name}}<br><small>{{.Date}}</small></th>{{end}}<th scope="col" class="num">Total</th></tr></thead>
+    <tbody><tr>{{range $t.Days}}<td class="num">{{hours .Hours}}</td>{{end}}<td class="num"><strong>{{hours $t.TotalHours}}</strong></td></tr></tbody>
+  </table>
+  {{if $t.Overtime}}<p class="hint">Includes {{hours $t.Overtime}} overtime hours.</p>{{end}}
+  <dl class="details">
+    {{if $t.SubmittedAt}}<dt>Submitted</dt><dd>{{datetime $t.SubmittedAt}}</dd>{{end}}
+    {{if $t.DecidedAt}}<dt>Decided</dt><dd>{{datetime $t.DecidedAt}} by {{$t.DecidedBy}}</dd>{{end}}
+  </dl>
+
+  {{if .CanDecide}}
+  <div class="form-actions" x-data="{ rejectOpen: false }">
+    <form method="post" action="/timesheets/{{$t.ID}}/approve">
+      <button type="submit" class="btn btn-primary" id="approve-timesheet">Approve</button>
+    </form>
+    <button type="button" class="btn btn-danger" @click="rejectOpen = true" id="reject-timesheet">Reject&hellip;</button>
+    <div class="modal-backdrop" x-show="rejectOpen" x-cloak @keydown.escape.window="rejectOpen = false">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reject-title">
+        <h2 id="reject-title">Reject timesheet</h2>
+        <form method="post" action="/timesheets/{{$t.ID}}/reject">
+          <div class="field">
+            <label for="reason">Reason <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="reason" name="reason" rows="3" required></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn" @click="rejectOpen = false">Cancel</button>
+            <button type="submit" class="btn btn-danger" id="confirm-reject">Reject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {{end}}
+
+  {{if and (eq $t.Status "draft") (eq $t.EmployeeID .User.EmployeeID)}}
+  <form method="post" action="/timesheets/{{$t.ID}}/submit" class="form-actions">
+    <button type="submit" class="btn btn-primary">Submit for approval</button>
+  </form>
+  {{end}}
+</section>
+{{end}}

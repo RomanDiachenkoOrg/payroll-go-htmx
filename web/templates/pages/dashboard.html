@@ -1,0 +1,55 @@
+{{define "content"}}
+<div class="page-header">
+  <h1>Dashboard</h1>
+  {{if .User.IsManager}}<p class="muted">{{.User.DepartmentName}} department</p>{{end}}
+</div>
+{{with .Stats}}
+<section class="stats" aria-label="Key figures">
+  <div class="stat">
+    <span class="stat-label">Headcount</span>
+    <span class="stat-value" id="stat-headcount">{{.Headcount}}</span>
+    <span class="stat-note">{{.Inactive}} inactive</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Last payroll (gross)</span>
+    <span class="stat-value" id="stat-last-payroll">{{if .LastPayRun}}{{money .LastPayRun.GrossCents}}{{else}}&ndash;{{end}}</span>
+    <span class="stat-note">{{if .LastPayRun}}{{.LastPayRun.Label}}, net {{money .LastPayRun.NetCents}}{{else}}no paid runs yet{{end}}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Pending timesheets</span>
+    <span class="stat-value" id="stat-pending">{{.PendingTimesheets}}</span>
+    <a class="stat-note" href="/timesheets?status=submitted">Review &rarr;</a>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Next pay date</span>
+    <span class="stat-value" id="stat-next-pay">{{if .NextPayDate}}{{date .NextPayDate}}{{else}}&ndash;{{end}}</span>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Payroll cost, recent runs</h2>
+    {{if .RecentRuns}}
+    <ul class="bar-chart" aria-label="Gross payroll per run">
+      {{range .RecentRuns}}
+      <li>
+        <span class="bar-label">{{.Label}}</span>
+        <span class="bar" style="width: {{barPct .GrossCents $.Stats.MaxRunGross}}%"></span>
+        <span class="bar-value">{{money .GrossCents}}</span>
+      </li>
+      {{end}}
+    </ul>
+    {{else}}<p class="muted">No pay runs yet.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Departments</h2>
+    <table class="table compact">
+      <thead><tr><th scope="col">Department</th><th scope="col" class="num">Active employees</th></tr></thead>
+      <tbody>
+        {{range .Departments}}<tr><td>{{.Name}}</td><td class="num">{{.ActiveEmployees}}</td></tr>{{end}}
+      </tbody>
+    </table>
+  </section>
+</div>
+{{end}}
+{{end}}

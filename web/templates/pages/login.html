@@ -1,0 +1,22 @@
+{{define "content"}}
+<section class="card login-card">
+  <h1>Sign in</h1>
+  <p class="muted">Use your company account to access payroll.</p>
+  {{with .LoginError}}<div class="alert alert-error" role="alert" id="login-error">{{.}}</div>{{end}}
+  <form method="post" action="/login" novalidate>
+    <input type="hidden" name="next" value="{{.Form.Next}}">
+    {{template "input" (dict "Name" "email" "Label" "Email" "Type" "email" "Value" .Form.Email "Error" (index .Errors "email") "Required" true)}}
+    {{template "input" (dict "Name" "password" "Label" "Password" "Type" "password" "Value" "" "Error" (index .Errors "password") "Required" true)}}
+    <button type="submit" class="btn btn-primary btn-block" id="login-submit">Sign in</button>
+  </form>
+  <details class="demo-accounts">
+    <summary>Demo accounts</summary>
+    <ul>
+      <li><code>admin@acme.test</code> &ndash; administrator</li>
+      <li><code>manager@acme.test</code> &ndash; Engineering manager</li>
+      <li><code>employee@acme.test</code> &ndash; employee</li>
+    </ul>
+    <p>Password for all: <code>Passw0rd!</code></p>
+  </details>
+</section>
+{{end}}

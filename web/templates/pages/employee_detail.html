@@ -1,0 +1,108 @@
+{{define "content"}}
+{{$e := .Employee}}
+<div class="page-header">
+  <div>
+    <h1>{{$e.FullName}} {{if not $e.Active}}<span class="status status-draft">Inactive</span>{{end}}</h1>
+    <p class="muted">{{$e.Title}} &middot; {{$e.DepartmentName}}</p>
+  </div>
+  {{if .User.IsAdmin}}
+  <div class="actions" x-data="{ confirmOpen: false }">
+    <a class="btn" href="/employees/{{$e.ID}}/edit" id="edit-employee">Edit</a>
+    {{if $e.Active}}
+      <button type="button" class="btn btn-danger" @click="confirmOpen = true" id="deactivate-employee">Deactivate</button>
+      <div class="modal-backdrop" x-show="confirmOpen" x-cloak @keydown.escape.window="confirmOpen = false">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deactivate-title">
+          <h2 id="deactivate-title">Deactivate {{$e.FullName}}?</h2>
+          <p>The employee will no longer be included in new pay runs. Past payslips are kept.</p>
+          <form method="post" action="/employees/{{$e.ID}}/deactivate" class="modal-actions">
+            <button type="button" class="btn" @click="confirmOpen = false">Cancel</button>
+            <button type="submit" class="btn btn-danger" id="confirm-deactivate">Deactivate</button>
+          </form>
+        </div>
+      </div>
+    {{else}}
+      <form method="post" action="/employees/{{$e.ID}}/activate"><button type="submit" class="btn">Reactivate</button></form>
+    {{end}}
+  </div>
+  {{end}}
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Profile</h2>
+    <dl class="details">
+      <dt>Email</dt><dd>{{$e.Email}}</dd>
+      <dt>Department</dt><dd>{{$e.DepartmentName}}</dd>
+      <dt>Hire date</dt><dd>{{date $e.HireDate}}</dd>
+      <dt>Pay type</dt><dd>{{title $e.PayType}}</dd>
+      {{if .ShowPay}}
+      <dt>Current pay</dt><dd id="current-pay">{{$e.PayLabel}}</dd>
+      <dt>Pension plan</dt><dd>{{if $e.PensionOptIn}}Enrolled{{else}}Not enrolled{{end}}</dd>
+      <dt>Other deductions</dt><dd>{{money $e.OtherDeductionCents}} / month</dd>
+      {{end}}
+    </dl>
+  </section>
+
+  {{if .ShowPay}}
+  <section class="card" id="salary-history">
+    <div class="card-header">
+      <h2>Salary history</h2>
+      {{if and .User.IsAdmin $e.Active}}
+      <button class="btn" hx-get="/employees/{{$e.ID}}/raise" hx-target="#modal" id="add-raise">Add raise</button>
+      {{end}}
+    </div>
+    <table class="table compact">
+      <thead><tr><th scope="col">Effective</th><th scope="col" class="num">Amount</th><th scope="col">Reason</th></tr></thead>
+      <tbody>
+      {{range .History}}
+        <tr><td>{{date .EffectiveDate}}</td><td class="num">{{.AmountLabel}}</td><td>{{.Reason}}</td></tr>
+      {{else}}
+        <tr><td colspan="3" class="muted">No salary history.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+  {{end}}
+</div>
+
+{{if .ShowPay}}
+<section class="card">
+  <h2>Payslips</h2>
+  {{if .Payslips}}
+  <table class="table">
+    <thead><tr><th scope="col">Period</th><th scope="col">Pay date</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Net</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+    {{range .Payslips}}
+      <tr>
+        <td>{{.PeriodLabel}}</td>
+        <td>{{date .PayDate}}</td>
+        <td class="num">{{money .GrossCents}}</td>
+        <td class="num">{{money .NetCents}}</td>
+        <td>{{template "status-badge" .RunStatus}}</td>
+        <td><a href="/payslips/{{.ID}}">View</a></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="muted">No payslips yet.</p>{{end}}
+</section>
+{{end}}
+{{end}}
+
+{{define "raise-modal"}}
+<div class="modal-backdrop" x-data="{ open: true }" x-show="open" @keydown.escape.window="open = false">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="raise-title">
+    <h2 id="raise-title">New {{if .Employee.IsHourly}}hourly rate{{else}}salary{{end}} for {{.Employee.FullName}}</h2>
+    <p class="muted">Current: {{.Employee.PayLabel}}</p>
+    <form hx-post="/employees/{{.Employee.ID}}/raise" hx-target="#modal" novalidate>
+      {{template "input" (dict "Name" "effective_date" "Label" "Effective date" "Type" "date" "Value" .Raise.EffectiveDate "Error" (index .Errors "effective_date") "Required" true)}}
+      {{template "input" (dict "Name" "amount" "Label" (printf "New %s (USD)" (or (and .Employee.IsHourly "hourly rate") "annual salary")) "Value" .Raise.Amount "Error" (index .Errors "amount") "Required" true)}}
+      {{template "input" (dict "Name" "reason" "Label" "Reason" "Value" .Raise.Reason "Error" (index .Errors "reason") "Required" true)}}
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="open = false">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-raise">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{{end}}

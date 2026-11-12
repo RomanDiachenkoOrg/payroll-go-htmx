@@ -1,0 +1,34 @@
+{{define "content"}}
+<div class="page-header"><h1>Pay runs</h1></div>
+
+<section class="card">
+  <h2>New pay run</h2>
+  <form method="post" action="/payruns" class="inline-form" novalidate>
+    {{template "input" (dict "Name" "month" "Label" "Period (month)" "Type" "month" "Value" .Form.Month "Error" (index .Errors "month") "Required" true)}}
+    {{template "input" (dict "Name" "pay_date" "Label" "Pay date" "Type" "date" "Value" .Form.PayDate "Error" (index .Errors "pay_date") "Hint" "Defaults to the last day of the month.")}}
+    <button type="submit" class="btn btn-primary" id="create-payrun">Create</button>
+  </form>
+</section>
+
+<section class="card">
+  <table class="table" id="payrun-table">
+    <thead>
+      <tr><th scope="col">Period</th><th scope="col">Pay date</th><th scope="col">Status</th><th scope="col" class="num">Payslips</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Net</th></tr>
+    </thead>
+    <tbody>
+    {{range .Runs}}
+      <tr>
+        <td><a href="/payruns/{{.ID}}">{{.Label}}</a></td>
+        <td>{{date .PayDate}}</td>
+        <td>{{template "status-badge" .Status}}{{if .Locked}} <span aria-label="locked" title="Locked">&#128274;</span>{{end}}</td>
+        <td class="num">{{.Employees}}</td>
+        <td class="num">{{money .GrossCents}}</td>
+        <td class="num">{{money .NetCents}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="6" class="muted">No pay runs yet.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

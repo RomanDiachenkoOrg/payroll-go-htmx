@@ -1,0 +1,77 @@
+{{define "content"}}
+{{$r := .Run}}
+<div class="page-header">
+  <div>
+    <h1>{{$r.Label}} {{template "status-badge" $r.Status}}</h1>
+    <p class="muted">{{date $r.PeriodStart}} &ndash; {{date $r.PeriodEnd}} &middot; pay date {{date $r.PayDate}}</p>
+  </div>
+  <div class="actions">
+    {{if $r.CanCalculate}}
+    <form method="post" action="/payruns/{{$r.ID}}/calculate">
+      <button type="submit" class="btn" id="calculate-payrun">{{if eq $r.Status "calculated"}}Recalculate{{else}}Calculate{{end}}</button>
+    </form>
+    {{end}}
+    {{if $r.CanApprove}}
+    <form method="post" action="/payruns/{{$r.ID}}/approve">
+      <button type="submit" class="btn btn-primary" id="approve-payrun">Approve</button>
+    </form>
+    {{end}}
+    {{if $r.CanPay}}
+    <form method="post" action="/payruns/{{$r.ID}}/pay" x-data @submit="if (!confirm('Mark this pay run as paid? It will be locked.')) $event.preventDefault()">
+      <button type="submit" class="btn btn-primary" id="pay-payrun">Mark as paid</button>
+    </form>
+    {{end}}
+    {{if .Payslips}}<a class="btn" href="/payruns/{{$r.ID}}/export.csv">Export CSV</a>{{end}}
+  </div>
+</div>
+
+{{if $r.Locked}}<div class="alert alert-info" role="status">This pay run was paid on {{datetime $r.PaidAt}} and is locked.</div>{{end}}
+
+<ol class="steps" aria-label="Pay run progress">
+  <li class="{{if $r.CreatedAt}}done{{end}}">Draft</li>
+  <li class="{{if $r.CalculatedAt}}done{{end}}">Calculated</li>
+  <li class="{{if $r.ApprovedAt}}done{{end}}">Approved</li>
+  <li class="{{if $r.PaidAt}}done{{end}}">Paid</li>
+</ol>
+
+<section class="card">
+  {{if .Payslips}}
+  <div class="table-wrap">
+  <table class="table" id="payslip-lines">
+    <thead>
+      <tr>
+        <th scope="col">Employee</th><th scope="col">Department</th><th scope="col" class="num">Hours (reg / OT)</th>
+        <th scope="col" class="num">Gross</th><th scope="col" class="num">Tax</th><th scope="col" class="num">Social</th>
+        <th scope="col" class="num">Pension</th><th scope="col" class="num">Other</th><th scope="col" class="num">Net</th><th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+    {{range .Payslips}}
+      <tr>
+        <td><a href="/employees/{{.EmployeeID}}">{{.EmployeeName}}</a></td>
+        <td>{{.DepartmentName}}</td>
+        <td class="num">{{if eq .PayType "hourly"}}{{hours .RegularHours}} / {{hours .OvertimeHours}}{{else}}&ndash;{{end}}</td>
+        <td class="num">{{money .GrossCents}}</td>
+        <td class="num">{{money .TaxCents}}</td>
+        <td class="num">{{money .SocialCents}}</td>
+        <td class="num">{{money .PensionCents}}</td>
+        <td class="num">{{money .OtherCents}}</td>
+        <td class="num"><strong>{{money .NetCents}}</strong></td>
+        <td><a href="/payslips/{{.ID}}">Payslip</a></td>
+      </tr>
+    {{end}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" colspan="3">Total ({{len .Payslips}} employees)</th>
+        <td class="num">{{money .Totals.Gross}}</td><td class="num">{{money .Totals.Tax}}</td><td class="num">{{money .Totals.Social}}</td>
+        <td class="num">{{money .Totals.Pension}}</td><td class="num">{{money .Totals.Other}}</td><td class="num"><strong>{{money .Totals.Net}}</strong></td><td></td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+  {{else}}
+  <p class="muted">No payslips yet. Click <em>Calculate</em> to compute pay for all active employees.</p>
+  {{end}}
+</section>
+{{end}}

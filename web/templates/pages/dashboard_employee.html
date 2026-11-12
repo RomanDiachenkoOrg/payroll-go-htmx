@@ -1,0 +1,33 @@
+{{define "content"}}
+<div class="page-header">
+  <h1>Hello, {{.Employee.FirstName}}</h1>
+  <p class="muted">{{.Employee.Title}} &middot; {{.Employee.DepartmentName}}</p>
+</div>
+<section class="stats">
+  <div class="stat">
+    <span class="stat-label">Latest net pay</span>
+    <span class="stat-value">{{with .LatestPayslip}}{{money .NetCents}}{{else}}&ndash;{{end}}</span>
+    {{with .LatestPayslip}}<a class="stat-note" href="/payslips/{{.ID}}">{{.PeriodLabel}} payslip &rarr;</a>{{end}}
+  </div>
+  <div class="stat">
+    <span class="stat-label">Next pay date</span>
+    <span class="stat-value">{{if .NextPayDate}}{{date .NextPayDate}}{{else}}&ndash;{{end}}</span>
+  </div>
+</section>
+<section class="card">
+  <div class="card-header">
+    <h2>My recent timesheets</h2>
+    <a class="btn btn-primary" href="/timesheets/new">New timesheet</a>
+  </div>
+  {{if .Timesheets}}
+  <table class="table">
+    <thead><tr><th scope="col">Week</th><th scope="col" class="num">Hours</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    {{range .Timesheets}}
+      <tr><td><a href="/timesheets/{{.ID}}">{{date .WeekStart}}</a></td><td class="num">{{hours .TotalHours}}</td><td>{{template "status-badge" .Status}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="muted">No timesheets yet.</p>{{end}}
+</section>
+{{end}}

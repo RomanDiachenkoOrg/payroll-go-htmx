@@ -1,0 +1,44 @@
+{{define "content"}}
+<div class="page-header"><h1>Settings</h1></div>
+{{template "settings-nav" .}}
+
+<form class="filters" method="get" action="/settings/audit" hx-get="/settings/audit" hx-target="#audit-results" hx-push-url="true"
+      hx-trigger="change, keyup changed delay:300ms from:#actor">
+  <div class="field">
+    <label for="action">Action</label>
+    <select id="action" name="action">
+      <option value="">All actions</option>
+      {{range .Actions}}<option value="{{.}}" {{if eq . $.Filter.Action}}selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  </div>
+  <div class="field">
+    <label for="entity">Entity</label>
+    <select id="entity" name="entity">
+      <option value="">All</option>
+      {{range .Entities}}<option value="{{.}}" {{if eq . $.Filter.Entity}}selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  </div>
+  <div class="field">
+    <label for="actor">User</label>
+    <input id="actor" name="actor" type="search" value="{{.Filter.Actor}}" placeholder="email contains">
+  </div>
+  <noscript><button type="submit" class="btn">Filter</button></noscript>
+</form>
+
+<div id="audit-results">{{template "audit-results" .}}</div>
+{{end}}
+
+{{define "audit-results"}}
+<section class="card">
+  <table class="table compact" id="audit-table">
+    <thead><tr><th scope="col">When (UTC)</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Entity</th><th scope="col">Details</th></tr></thead>
+    <tbody>
+    {{range .Entries}}
+      <tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td><code>{{.Action}}</code></td><td>{{.Entity}}{{if .EntityID}} #{{.EntityID}}{{end}}</td><td>{{.Details}}</td></tr>
+    {{else}}
+      <tr><td colspan="5" class="muted">No entries match.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

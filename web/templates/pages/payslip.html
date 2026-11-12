@@ -1,0 +1,62 @@
+{{define "content"}}
+<div class="page-header">
+  <h1>Payslip &ndash; {{.Payslip.PeriodLabel}}</h1>
+  <div class="actions">
+    <a class="btn" href="/payslips/{{.Payslip.ID}}/print" target="_blank" rel="noopener">Print view</a>
+    <a class="btn" href="/payslips/{{.Payslip.ID}}/csv" id="payslip-csv">Download CSV</a>
+  </div>
+</div>
+<section class="card">
+  {{template "payslip-body" .Payslip}}
+</section>
+{{end}}
+
+{{define "payslip-body"}}
+<div class="payslip">
+  <div class="payslip-head">
+    <div>
+      <strong>{{.EmployeeName}}</strong><br>
+      {{.EmployeeTitle}}, {{.DepartmentName}}<br>
+      {{.EmployeeEmail}}
+    </div>
+    <div class="right">
+      Period: {{date .PeriodStart}} &ndash; {{date .PeriodEnd}}<br>
+      Pay date: {{date .PayDate}}<br>
+      Status: {{title .RunStatus}}
+    </div>
+  </div>
+  <table class="table payslip-table">
+    <tbody>
+      {{if eq .PayType "hourly"}}
+      <tr><th scope="row">Regular hours</th><td class="num">{{hours .RegularHours}}</td></tr>
+      <tr><th scope="row">Overtime hours (1.5&times;)</th><td class="num">{{hours .OvertimeHours}}</td></tr>
+      {{end}}
+      <tr class="total"><th scope="row">Gross pay</th><td class="num" id="payslip-gross">{{money .GrossCents}}</td></tr>
+      <tr><th scope="row">Income tax</th><td class="num">&minus;{{money .TaxCents}}</td></tr>
+      <tr><th scope="row">Social contribution</th><td class="num">&minus;{{money .SocialCents}}</td></tr>
+      <tr><th scope="row">Pension</th><td class="num">&minus;{{money .PensionCents}}</td></tr>
+      <tr><th scope="row">Other deductions</th><td class="num">&minus;{{money .OtherCents}}</td></tr>
+      <tr><th scope="row">Total deductions</th><td class="num">&minus;{{money .DeductionsCents}}</td></tr>
+      <tr class="total"><th scope="row">Net pay</th><td class="num" id="payslip-net">{{money .NetCents}}</td></tr>
+    </tbody>
+  </table>
+  <p class="muted small">All amounts in USD.</p>
+</div>
+{{end}}
+
+{{define "print"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/print.css">
+</head>
+<body class="print-page">
+  <header class="print-header">
+    <h1>Acme Corp &ndash; Payslip</h1>
+    <button type="button" class="btn no-print" onclick="window.print()">Print</button>
+  </header>
+  {{template "payslip-body" .Payslip}}
+</body>
+</html>{{end}}

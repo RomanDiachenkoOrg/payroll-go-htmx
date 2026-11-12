@@ -1,0 +1,51 @@
+{{define "content"}}
+<div class="page-header">
+  <h1>{{.Title}}</h1>
+  <a href="{{if .Employee}}/employees/{{.Employee.ID}}{{else}}/employees{{end}}" class="btn btn-link">Cancel</a>
+</div>
+{{if .Errors}}<div class="alert alert-error" role="alert">Please fix the highlighted fields.</div>{{end}}
+<form method="post" action="{{.Action}}" class="card form-grid" id="employee-form" novalidate
+      x-data="{ payType: '{{.Form.PayType}}' }">
+  {{template "input" (dict "Name" "first_name" "Label" "First name" "Value" .Form.FirstName "Error" (index .Errors "first_name") "Required" true)}}
+  {{template "input" (dict "Name" "last_name" "Label" "Last name" "Value" .Form.LastName "Error" (index .Errors "last_name") "Required" true)}}
+  {{template "input" (dict "Name" "email" "Label" "Work email" "Type" "email" "Value" .Form.Email "Error" (index .Errors "email") "Required" true)}}
+  {{template "input" (dict "Name" "title" "Label" "Job title" "Value" .Form.Title "Error" (index .Errors "title"))}}
+
+  <div class="field{{if index .Errors "department_id"}} has-error{{end}}">
+    <label for="department_id">Department <span class="req" aria-hidden="true">*</span></label>
+    <select id="department_id" name="department_id" required>
+      <option value="">Select&hellip;</option>
+      {{range .Departments}}<option value="{{.ID}}" {{if eq .ID $.Form.DepartmentID}}selected{{end}}>{{.Name}}</option>{{end}}
+    </select>
+    {{with index .Errors "department_id"}}<p class="error">{{.}}</p>{{end}}
+  </div>
+
+  {{template "input" (dict "Name" "hire_date" "Label" "Hire date" "Type" "date" "Value" .Form.HireDate "Error" (index .Errors "hire_date") "Required" true "Max" .Today)}}
+
+  <fieldset class="field{{if index .Errors "pay_type"}} has-error{{end}}">
+    <legend>Pay type <span class="req" aria-hidden="true">*</span></legend>
+    <label class="inline"><input type="radio" name="pay_type" value="salaried" x-model="payType" {{if eq .Form.PayType "salaried"}}checked{{end}}> Salaried (monthly)</label>
+    <label class="inline"><input type="radio" name="pay_type" value="hourly" x-model="payType" {{if eq .Form.PayType "hourly"}}checked{{end}}> Hourly</label>
+    {{with index .Errors "pay_type"}}<p class="error">{{.}}</p>{{end}}
+  </fieldset>
+
+  <div class="field{{if index .Errors "amount"}} has-error{{end}}">
+    <label for="amount"><span x-text="payType === 'hourly' ? 'Hourly rate (USD)' : 'Annual salary (USD)'">Salary (USD)</span> <span class="req" aria-hidden="true">*</span></label>
+    <input id="amount" name="amount" type="text" inputmode="decimal" value="{{.Form.Amount}}" required>
+    {{with index .Errors "amount"}}<p class="error">{{.}}</p>{{end}}
+  </div>
+
+  {{template "input" (dict "Name" "other_deduction" "Label" "Other monthly deductions (USD)" "Value" .Form.OtherDeduction "Error" (index .Errors "other_deduction") "Hint" "For example the health insurance premium.")}}
+
+  <div class="field">
+    <label class="inline" for="pension_opt_in">
+      <input type="checkbox" id="pension_opt_in" name="pension_opt_in" {{if .Form.PensionOptIn}}checked{{end}}>
+      Enrolled in the company pension plan
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" id="save-employee">Save</button>
+  </div>
+</form>
+{{end}}

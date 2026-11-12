@@ -1,0 +1,50 @@
+{{define "content"}}
+<div class="page-header"><h1>Departments</h1></div>
+
+<section class="card">
+  <table class="table" id="department-table">
+    <thead>
+      <tr><th scope="col">Name</th><th scope="col">Cost center</th><th scope="col" class="num">Active</th><th scope="col" class="num">Total</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      {{range .Departments}}{{template "department-row" (dict "Dept" .)}}{{end}}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Add department</h2>
+  <form method="post" action="/departments" class="inline-form" novalidate>
+    {{template "input" (dict "Name" "name" "Label" "Name" "Value" .Form.Name "Error" (index .Errors "name") "Required" true)}}
+    {{template "input" (dict "Name" "cost_center" "Label" "Cost center" "Value" .Form.CostCenter "Error" (index .Errors "cost_center"))}}
+    <button type="submit" class="btn btn-primary" id="add-department">Add</button>
+  </form>
+</section>
+{{end}}
+
+{{define "department-row"}}
+<tr id="dept-{{.Dept.ID}}">
+  <td>{{.Dept.Name}}</td>
+  <td>{{.Dept.CostCenter}}</td>
+  <td class="num">{{.Dept.ActiveEmployees}}</td>
+  <td class="num">{{.Dept.TotalEmployees}}</td>
+  <td class="row-actions">
+    <button class="btn btn-small" hx-get="/departments/{{.Dept.ID}}/edit" hx-target="closest tr" hx-swap="outerHTML">Edit</button>
+    <button class="btn btn-small btn-danger" hx-post="/departments/{{.Dept.ID}}/delete"
+            hx-confirm="Delete the {{.Dept.Name}} department? This cannot be undone.">Delete</button>
+  </td>
+</tr>
+{{end}}
+
+{{define "department-edit-row"}}
+<tr id="dept-{{.Dept.ID}}" class="editing">
+  <td colspan="5">
+    <form hx-post="/departments/{{.Dept.ID}}" hx-target="closest tr" hx-swap="outerHTML" class="inline-form" novalidate>
+      {{template "input" (dict "Name" (printf "name") "Label" "Name" "Value" .Form.Name "Error" (index .Errors "name") "Required" true)}}
+      {{template "input" (dict "Name" "cost_center" "Label" "Cost center" "Value" .Form.CostCenter "Error" (index .Errors "cost_center"))}}
+      <button type="submit" class="btn btn-primary btn-small">Save</button>
+      <button type="button" class="btn btn-small" hx-get="/departments/{{.Dept.ID}}/row" hx-target="closest tr" hx-swap="outerHTML">Cancel</button>
+    </form>
+  </td>
+</tr>
+{{end}}

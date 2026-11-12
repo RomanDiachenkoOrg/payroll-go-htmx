@@ -1,0 +1,56 @@
+{{define "content"}}
+<div class="page-header">
+  <h1>Timesheets</h1>
+  {{if or .User.IsAdmin .User.EmployeeID}}<a class="btn btn-primary" href="/timesheets/new" id="new-timesheet">New timesheet</a>{{end}}
+</div>
+
+<form class="filters" method="get" action="/timesheets" hx-get="/timesheets" hx-target="#timesheet-results" hx-push-url="true" hx-trigger="change">
+  <div class="field">
+    <label for="status-filter">Status</label>
+    <select id="status-filter" name="status">
+      <option value="">All statuses</option>
+      {{range .Statuses}}<option value="{{.}}" {{if eq . $.Filter.Status}}selected{{end}}>{{title .}}</option>{{end}}
+    </select>
+  </div>
+  {{if .Departments}}
+  <div class="field">
+    <label for="department-filter">Department</label>
+    <select id="department-filter" name="department">
+      <option value="">All departments</option>
+      {{range .Departments}}<option value="{{.ID}}" {{if eq .ID $.Filter.DepartmentID}}selected{{end}}>{{.Name}}</option>{{end}}
+    </select>
+  </div>
+  {{end}}
+  <noscript><button type="submit" class="btn">Filter</button></noscript>
+</form>
+
+<div id="timesheet-results">
+{{template "timesheet-results" .}}
+</div>
+{{end}}
+
+{{define "timesheet-results"}}
+{{if .Timesheets}}
+<div class="table-wrap">
+<table class="table" id="timesheet-table">
+  <thead>
+    <tr><th scope="col">Employee</th><th scope="col">Week of</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Overtime</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+  </thead>
+  <tbody>
+  {{range .Timesheets}}
+    <tr>
+      <td>{{.EmployeeName}}</td>
+      <td>{{date .WeekStart}}</td>
+      <td class="num">{{hours .TotalHours}}</td>
+      <td class="num">{{if .Overtime}}{{hours .Overtime}}{{else}}&ndash;{{end}}</td>
+      <td>{{template "status-badge" .Status}}{{if .RejectReason}} <span class="muted" title="{{.RejectReason}}">({{.RejectReason}})</span>{{end}}</td>
+      <td><a href="/timesheets/{{.ID}}">Open</a></td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{else}}
+<p class="muted">No timesheets found.</p>
+{{end}}
+{{end}}
