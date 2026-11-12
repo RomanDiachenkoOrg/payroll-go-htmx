@@ -1,0 +1,23 @@
+# Binaries
+/bin/
+/payroll-server
+*.exe
+*.test
+*.out
+coverage.*
+
+# Local database
+/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env
+.env
