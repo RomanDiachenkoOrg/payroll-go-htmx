@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    image: payroll-go-htmx:local
+    ports:
+      - "8080:8080"
+    environment:
+      # Change this in any shared environment; it signs the session cookies.
+      SESSION_KEY: "change-me-local-dev-only"
+      DB_PATH: /data/payroll.db
+    volumes:
+      - payroll-data:/data
+    restart: unless-stopped
+
+volumes:
+  payroll-data:
