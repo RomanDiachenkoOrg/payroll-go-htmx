@@ -45,6 +45,8 @@ review:
   # run wait for a decision: block = it does not start (exit code 3; `qlt run --skip-review`
   # once), warn = it starts with a warning, off = no check; one of: block | warn | off
   # gate: "block"
+  # A testbed measured run after run: its runs never wait for people
+  gate: "warn"
   # Finding categories that neither wait for a decision nor go to the channel (the run's
   # report still lists them): accessibility, visual, consistency, ...
   # leave_out: ["accessibility"]
