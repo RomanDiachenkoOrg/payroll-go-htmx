@@ -3,7 +3,7 @@
 # Fast job: committed generated tests (smoke or healthcheck) on every change.
 # Scheduled job (0 3 * * *): `qlt run tests`, fails past `high`.
 # Set these as CI secrets: QLT_GITHUB_TOKEN, QLT_PASSWORD, QLT_USERNAME, SLACK_BOT_TOKEN.
-# QLT_GITHUB_TOKEN: a token that can read RomanDiachenko/qualinaut releases (Contents: read); qlt-install.py installs Qualinaut 0.5.9.53 with it.
+# QLT_GITHUB_TOKEN: a token that can read RomanDiachenko/qualinaut releases (Contents: read); qlt-install.py installs Qualinaut 0.5.9.54 with it.
 # No generated web tests yet: run `qlt run tests` and commit them.
 # Round summary: a last job (`round`) sums up every scheduled job from their artifacts (`qlt round`), in its job summary and the artifact `qa-round`,
 # with what changed since the previous run (its `qa-round`, when there is one).
