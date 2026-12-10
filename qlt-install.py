@@ -1,4 +1,4 @@
-"""Install Qualinaut 0.5.9.55 from its GitHub release. Written by `qlt ci`; commit it.
+"""Install Qualinaut 0.5.9.56 from its GitHub release. Written by `qlt ci`; commit it.
 
 The pipeline runs it instead of `pip install git+...`: no clone of the Qualinaut
 repository and no write access are needed, only a token that can read its releases.
@@ -18,7 +18,7 @@ import urllib.request
 
 REPO = "RomanDiachenko/qualinaut"
 # QLT_VERSION (a release to check, e.g. v0.5.9.42) installs that one instead
-TAG = "v" + (os.environ.get("QLT_VERSION") or "0.5.9.55").strip().lstrip("v")
+TAG = "v" + (os.environ.get("QLT_VERSION") or "0.5.9.56").strip().lstrip("v")
 API = "https://api.github.com/repos/" + REPO
 
 
